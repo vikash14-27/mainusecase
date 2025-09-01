@@ -1,9 +1,7 @@
 package com.training.model;
 
-import java.util.UUID;
-
 public class Plan {
-    private final String planId;
+    private String planId; // No longer 'final'
     private String planName;
     private double monthlyRental;
     // Allowances
@@ -21,7 +19,7 @@ public class Plan {
     private double familyShareCapPercent; // e.g., 0.60 for 60%
 
     public Plan(String planName, double monthlyRental, double dataAllowanceGb, int voiceAllowanceMinutes, int smsAllowance, double overageRateData, double overageRateVoice, double overageRateSms, double domesticRoamingDataUpliftPercent, double internationalRoamingChargeFlat, boolean hasWeekendFreeMinutes, double familyShareCapPercent) {
-        this.planId = UUID.randomUUID().toString();
+        // ID is no longer generated here. The service will set it.
         this.planName = planName;
         this.monthlyRental = monthlyRental;
         this.dataAllowanceGb = dataAllowanceGb;
@@ -37,7 +35,12 @@ public class Plan {
     }
 
     // --- Getters and Setters for all fields ---
-    // (Generated for brevity)
+
+    // The newly added setter for the ID
+    public void setPlanId(String planId) {
+        this.planId = planId;
+    }
+
     public String getPlanId() { return planId; }
     public String getPlanName() { return planName; }
     public void setPlanName(String planName) { this.planName = planName; }

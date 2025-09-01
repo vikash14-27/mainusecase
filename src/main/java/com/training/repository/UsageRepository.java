@@ -9,4 +9,5 @@ public interface UsageRepository {
     List<Usage> findAll();
     List<Usage> findBySubscriptionAndCycle(String subscriptionId, YearMonth billingCycle);
     List<Usage> findByCycle(YearMonth billingCycle);
+    List<Usage> findBySubscriptionId(String subscriptionId);
 }

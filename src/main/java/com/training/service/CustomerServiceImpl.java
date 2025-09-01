@@ -1,7 +1,7 @@
 package com.training.service;
 
-import com.training.exceptions.InvalidOperationException;
-import com.training.exceptions.ResourceNotFoundException;
+import com.training.exceptions.*;
+
 import com.training.model.Bill;
 import com.training.model.Customer;
 import com.training.model.Subscription;
@@ -19,6 +19,9 @@ public class CustomerServiceImpl implements CustomerService {
     private final PlanRepository planRepository;
     private final BillRepository billRepository;
 
+    private static long nextCustomerId = 1;
+    private static long nextSubscriptionId = 1;
+
     public CustomerServiceImpl(CustomerRepository customerRepository, SubscriptionRepository subscriptionRepository, PlanRepository planRepository, BillRepository billRepository) {
         this.customerRepository = customerRepository;
         this.subscriptionRepository = subscriptionRepository;
@@ -29,6 +32,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Customer addCustomer(String name, String email, String referredById) {
         Customer newCustomer = new Customer(name, email, referredById);
+        newCustomer.setCustomerId(String.valueOf(nextCustomerId++)); // Assign sequential ID
         customerRepository.save(newCustomer);
         return newCustomer;
     }
@@ -43,6 +47,26 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    public List<Customer> findAllCustomers() {
+        return customerRepository.findAll();
+    }
+
+    @Override
+    public List<Customer> findCreditRiskCustomers() {
+        List<String> riskySubscriptionIds = billRepository.findAll().stream()
+                .filter(bill -> !bill.isPaid() && ChronoUnit.DAYS.between(bill.getDueDate(), LocalDate.now()) > 60)
+                .map(Bill::getSubscriptionId)
+                .distinct()
+                .collect(Collectors.toList());
+
+        return riskySubscriptionIds.stream()
+                .map(subscriptionRepository::findById)
+                .map(sub -> customerRepository.findById(sub.getCustomerId()))
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Subscription subscribeCustomerToPlan(String customerId, String planId, String mobileNumber, String familyId) {
         if (customerRepository.findById(customerId) == null) {
             throw new ResourceNotFoundException("Cannot create subscription. Customer with ID '" + customerId + "' not found.");
@@ -51,16 +75,14 @@ public class CustomerServiceImpl implements CustomerService {
             throw new ResourceNotFoundException("Cannot create subscription. Plan with ID '" + planId + "' not found.");
         }
         Subscription subscription = new Subscription(customerId, planId, mobileNumber, familyId);
+        subscription.setSubscriptionId(String.valueOf(nextSubscriptionId++)); // Assign sequential ID
         subscriptionRepository.save(subscription);
         return subscription;
     }
 
     @Override
     public void changePlan(String subscriptionId, String newPlanId) {
-        Subscription subscription = subscriptionRepository.findById(subscriptionId);
-        if (subscription == null) {
-            throw new ResourceNotFoundException("Subscription with ID '" + subscriptionId + "' not found.");
-        }
+        Subscription subscription = findSubscriptionById(subscriptionId); // Reuse finder method
         if (planRepository.findById(newPlanId) == null) {
             throw new ResourceNotFoundException("Cannot change plan. New plan with ID '" + newPlanId + "' not found.");
         }
@@ -72,24 +94,21 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<Customer> findCreditRiskCustomers() {
-        // Find all unpaid bills
-        List<Bill> unpaidBills = billRepository.findAll().stream()
-                .filter(bill -> !bill.isPaid())
-                .collect(Collectors.toList());
+    public void updateSubscription(Subscription subscription) {
+        subscriptionRepository.save(subscription);
+    }
 
-        // Find subscriptions with bills unpaid for more than 60 days
-        List<String> riskySubscriptionIds = unpaidBills.stream()
-                .filter(bill -> ChronoUnit.DAYS.between(bill.getDueDate(), LocalDate.now()) > 60)
-                .map(Bill::getSubscriptionId)
-                .distinct()
-                .collect(Collectors.toList());
+    @Override
+    public Subscription findSubscriptionById(String subscriptionId) {
+        Subscription sub = subscriptionRepository.findById(subscriptionId);
+        if (sub == null) {
+            throw new ResourceNotFoundException("Subscription with ID '" + subscriptionId + "' not found.");
+        }
+        return sub;
+    }
 
-        // Find the customers associated with those subscriptions
-        return riskySubscriptionIds.stream()
-                .map(subscriptionRepository::findById)
-                .map(sub -> customerRepository.findById(sub.getCustomerId()))
-                .distinct()
-                .collect(Collectors.toList());
+    @Override
+    public List<Subscription> findAllSubscriptions() {
+        return subscriptionRepository.findAll();
     }
 }

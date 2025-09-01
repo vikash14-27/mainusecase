@@ -1,10 +1,9 @@
 package com.training.model;
 
 import java.time.LocalDate;
-import java.util.UUID;
 
 public class Subscription {
-    private final String subscriptionId;
+    private String subscriptionId; // No longer 'final'
     private String customerId;
     private String planId;
     private String mobileNumber;
@@ -15,7 +14,7 @@ public class Subscription {
     private double lastMonthRolloverDataGb;
 
     public Subscription(String customerId, String planId, String mobileNumber, String familyId) {
-        this.subscriptionId = UUID.randomUUID().toString();
+        // ID is no longer generated here. The service will set it.
         this.customerId = customerId;
         this.planId = planId;
         this.mobileNumber = mobileNumber;
@@ -26,6 +25,28 @@ public class Subscription {
     }
 
     // --- Getters and Setters ---
+
+    // The newly added setter for the ID
+    public void setSubscriptionId(String subscriptionId) {
+        this.subscriptionId = subscriptionId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
+
+    public void setMobileNumber(String mobileNumber) {
+        this.mobileNumber = mobileNumber;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    public void setFamilyId(String familyId) {
+        this.familyId = familyId;
+    }
+
     public String getSubscriptionId() { return subscriptionId; }
     public String getCustomerId() { return customerId; }
     public String getPlanId() { return planId; }

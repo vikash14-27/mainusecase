@@ -3,14 +3,14 @@ package com.training.model;
 import java.util.UUID;
 
 public class Customer {
-    private final String customerId;
+    private  String customerId;
     private String name;
     private String email;
     private String referredById; // ID of the customer who referred this one
     private boolean isCreditBlocked;
 
     public Customer(String name, String email, String referredById) {
-        this.customerId = UUID.randomUUID().toString();
+
         this.name = name;
         this.email = email;
         this.referredById = referredById;
@@ -52,5 +52,8 @@ public class Customer {
 
     public void setCreditBlocked(boolean creditBlocked) {
         isCreditBlocked = creditBlocked;
+    }
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
     }
 }

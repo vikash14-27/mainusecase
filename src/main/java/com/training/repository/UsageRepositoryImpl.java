@@ -35,4 +35,10 @@ public class UsageRepositoryImpl implements UsageRepository {
                 .filter(usage -> YearMonth.from(usage.getTimestamp()).equals(billingCycle))
                 .collect(Collectors.toList());
     }
+    @Override
+    public List<Usage> findBySubscriptionId(String subscriptionId) {
+        return usageStore.values().stream()
+                .filter(usage -> usage.getSubscriptionId().equals(subscriptionId))
+                .collect(Collectors.toList());
+    }
 }
